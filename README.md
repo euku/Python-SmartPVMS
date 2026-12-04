@@ -54,6 +54,8 @@ Get them from `stations.list()` and `devices.list()`.
 | `login()`, `refresh()`, `logout()` | `/rest/neteco/appauthen/v1/smapp/app/token` | tested |
 | `devices.history(dn, day, signals)` | `/rest/pvms/web/device/v1/device-history-data` | tested |
 | `devices.list(parent_dn)` | `/rest/neteco/web/config/device/v1/device-list` | tested |
+| `devices.statistics_signals(dn)` | `/rest/pvms/web/device/v1/device-statistics-signal` | tested |
+| `devices.signals(dn)` | `/rest/pvms/web/device/v1/device-signals` | tested |
 | `devices.real_kpi(dn, signals)` | `/rest/pvms/web/device/v1/device-real-kpi` | experimental |
 | `stations.list()` | `/rest/pvms/web/station/v1/station/station-list` | tested |
 | `stations.real_kpi(dn)` | `/rest/pvms/web/station/v1/overview/station-real-kpi` | tested |
@@ -68,8 +70,16 @@ api.post('/rest/…', json={...})
 
 ### Signal ids
 
-`smartpvms.signals` lists the history signal ids that have been verified
-(meter, inverter, battery). Other ids work too; pass them as strings.
+There are two sets of ids:
+
+- **History ids** (`3xxxx`) for `devices.history()`. `devices.statistics_signals(dn)`
+  lists the ones a device offers.
+- **Real-time ids** (`1xxxx`) for `devices.real_kpi()`. `devices.signals(dn)` lists
+  them with names, units and current values.
+
+`smartpvms.signals` has the verified history ids of meter, inverter and battery
+(`MeterSignal`, `InverterSignal`, `BatterySignal`). Other ids work too; pass
+them as strings.
 
 ## Session handling
 

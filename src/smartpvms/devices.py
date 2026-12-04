@@ -14,7 +14,9 @@ if TYPE_CHECKING:
 
 HISTORY_PATH = '/rest/pvms/web/device/v1/device-history-data'
 REAL_KPI_PATH = '/rest/pvms/web/device/v1/device-real-kpi'
-DEVICE_LIST_PATH = '/rest/neteco/web/config/device/v1/device-list'
+SIGNALS_PATH = '/rest/pvms/web/device/v1/device-signals'
+STATISTICS_SIGNALS_PATH = '/rest/pvms/web/device/v1/device-statistics-signal'
+DEVICE_LIST_PATH ='/rest/neteco/web/config/device/v1/device-list'
 
 
 def _signal_ids(signals: Iterable[str]) -> list[str]:
@@ -59,13 +61,26 @@ class Devices:
     def real_kpi(self, device_dn: str, signals: Iterable[str]) -> dict[str, SignalValue]:
         """Current values of the given signals.
 
-        Experimental: real-time signal ids differ from the history ids; with
-        the ids of :mod:`smartpvms.signals` the server answers with no signals.
+        Takes real-time ids (``1xxxx``, see :meth:`signals`), not history ids.
         """
         params = [('signalIds', s) for s in _signal_ids(signals)] + [('deviceDn', device_dn)]
         data = _data(self._c.get(REAL_KPI_PATH, params=params), 'device real kpi')
         signals_ = (data or {}).get('signals') or {}
         return {str(k): SignalValue.from_real_kpi(str(k), v or {}) for k, v in signals_.items()}
+
+    def statistics_signals(self, device_dn: str) -> list[dict[str, Any]]:
+        """History signals the device offers (``id``, ``name``, ``unit``, ``period``, …) as returned by the server."""
+        data = _data(self._c.get(STATISTICS_SIGNALS_PATH, params={'deviceDn': device_dn}), 'statistics signals')
+        return list((data or {}).get('signalList') or [])
+
+    def signals(self, device_dn: str) -> list[SignalValue]:
+        """All real-time signals of a device with id, name, unit and current value.
+
+        Useful to discover the signal ids of a device type.
+        """
+        data = _data(self._c.get(SIGNALS_PATH, params={'deviceDn': device_dn, 'displayAccessModel': 'true'}),
+                     'device signals')
+        return [SignalValue.from_real_kpi(str(i.get('id')), i) for i in (data or []) if isinstance(i, dict)]
 
     def list(self, parent_dn: str, page_size: int = 100) -> list[Device]:
         """Direct children of a station or device (all pages).
