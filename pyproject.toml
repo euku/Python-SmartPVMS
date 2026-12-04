@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "python-smartpvms"
+dynamic = ["version"]
+description = "Unofficial Python client for the SmartPVMS API used by the FusionSolar app"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "euku" }]
+keywords = ["fusionsolar", "smartpvms", "solar", "photovoltaic", "inverter", "energy", "api"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Home Automation",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = ["requests>=2.28"]
+
+[project.urls]
+Source = "https://github.com/euku/Python-SmartPVMS"
+Issues = "https://github.com/euku/Python-SmartPVMS/issues"
+
+[tool.hatch.version]
+path = "src/smartpvms/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/smartpvms"]
