@@ -12,15 +12,16 @@ import requests
 
 from .client import DEFAULT_HOST, Client
 from .devices import Devices
+from .endpoints import ENDPOINTS, Endpoints
 from .exceptions import ApiError, LoginError, SessionExpired, SmartPVMSError, VerificationRequired
 from .models import Device, Sample, SignalValue, Station
 from .signals import BatterySignal, InverterSignal, MeterSignal
 from .stations import Stations, TimeDim
 
-__version__ = '0.1.0'
+__version__ = '0.2.0'
 
 __all__ = [
-    'SmartPVMS', 'Client', 'Devices', 'Stations', 'TimeDim',
+    'SmartPVMS', 'Client', 'Devices', 'Stations', 'TimeDim', 'Endpoints', 'ENDPOINTS',
     'Sample', 'SignalValue', 'Station', 'Device',
     'MeterSignal', 'InverterSignal', 'BatterySignal',
     'SmartPVMSError', 'LoginError', 'VerificationRequired', 'SessionExpired', 'ApiError',
@@ -51,3 +52,5 @@ class SmartPVMS(Client):
         self.timezone = ZoneInfo(timezone) if isinstance(timezone, str) else timezone
         self.devices = Devices(self, self.timezone)
         self.stations = Stations(self, self.timezone)
+        #: every endpoint of the app, grouped like the app's API interfaces (raw JSON results)
+        self.endpoints = Endpoints(self)

@@ -61,7 +61,36 @@ Get them from `stations.list()` and `devices.list()`.
 | `stations.real_kpi(dn)` | `/rest/pvms/web/station/v1/overview/station-real-kpi` | tested |
 | `stations.energy_balance(dn, day, time_dim)` | `/rest/pvms/web/station/v1/overview/energy-balance` | tested |
 
-Any other endpoint can be called with the logged-in session:
+### All endpoints of the app
+
+`api.endpoints` has one method per HTTP endpoint of the FusionSolar app (756
+methods, 669 distinct endpoints in 20 groups, generated from the app). Names
+are the app's method names in snake_case; obfuscated names are replaced by the
+last path segments. Each docstring shows the HTTP method, path, the app's
+return type and, where known, the fields of the request body. The methods return
+the decoded JSON (downloads: the raw `requests.Response`).
+
+```python
+api.endpoints.app.query_one_station_real_kpi(params={'stationDn': station.dn})
+api.endpoints.app.query_station_energy_flow(params={'stationDn': station.dn})
+api.endpoints.app.query_station_kpi_data(station_dn=station.dn)
+
+from smartpvms import ENDPOINTS          # (group, method, http method, path)
+[e for e in ENDPOINTS if 'alarm' in (e[3] or '')]
+```
+
+Most of these endpoints are **untested**, and some of them **change settings
+of your plant or account** (`set-signal`, `delete`, `PUT`, …). Read the path
+before calling a method you do not know.
+
+The layer is generated with `tools/extract_endpoints.py` (from the JADX output
+of the app) and `tools/generate_endpoints.py`; the catalog is
+`tools/endpoints.json`. See the docstring of `tools/extract_endpoints.py` to
+regenerate it for a new app version.
+
+### Any URL
+
+Any other path can be called with the logged-in session:
 
 ```python
 api.get('/rest/pvms/web/station/v1/overview/energy-flow', params={'stationDn': station.dn})

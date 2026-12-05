@@ -118,26 +118,42 @@ class Client:
         """POST ``json`` to ``path`` on the region server and return the decoded JSON."""
         return self.request('POST', path, params=params, json=json)
 
-    def request(self, method: str, path: str, *, params: Any = None, json: Any = None) -> Any:
-        """Send a request; log in or renew the session when needed (once)."""
+    def request(self, method: str, path: str, *, params: Any = None, json: Any = None, data: Any = None,
+                files: Any = None, headers: dict[str, str] | None = None, raw: bool = False) -> Any:
+        """Send a request; log in or renew the session when needed (once).
+
+        :param path: path on the region server, or an absolute URL
+        :param params: query parameters (dict or list of pairs; repeated keys allowed)
+        :param json: JSON body
+        :param data: form fields (``application/x-www-form-urlencoded``)
+        :param files: multipart parts, as for :mod:`requests`
+        :param headers: extra headers
+        :param raw: return the :class:`requests.Response` instead of the decoded JSON (downloads)
+        """
         if not self.logged_in:
             self.login()
+        kw = dict(params=params, json=json, data=data, files=files, headers=headers, raw=raw)
         try:
-            return self._request_once(method, path, params, json)
+            return self._request_once(method, path, **kw)
         except SessionExpired:
             logger.info('session expired, renewing')
             with self._lock:
                 if not self.refresh():
                     self._access_token = None
                     self.login()
-            return self._request_once(method, path, params, json)
+            return self._request_once(method, path, **kw)
 
-    def _request_once(self, method: str, path: str, params: Any, json: Any) -> Any:
+    def _request_once(self, method: str, path: str, *, params: Any, json: Any, data: Any, files: Any,
+                      headers: dict[str, str] | None, raw: bool) -> Any:
         if params is not None and isinstance(params, dict):
             params = dict(params)
             params.setdefault('_', int(time.time() * 1000))
-        r = self._http.request(method, self.base_url + path, params=params, json=json,
-                               headers=self._auth_headers(), timeout=self.timeout, allow_redirects=False)
+        url = path if path.startswith(('http://', 'https://')) else self.base_url + path
+        all_headers = self._auth_headers()
+        if headers:
+            all_headers.update({k: str(v) for k, v in headers.items() if v is not None})
+        r = self._http.request(method, url, params=params, json=json, data=data, files=files,
+                               headers=all_headers, timeout=self.timeout, allow_redirects=False)
         if r.status_code in (301, 302, 303, 307):
             location = r.headers.get('Location', '')
             if any(m in location for m in _LOGIN_PAGE_MARKERS):
@@ -145,6 +161,10 @@ class Client:
             raise ApiError(f'unexpected redirect to {location}', r.status_code)
         if r.status_code in (401, 403):
             raise SessionExpired(f'http {r.status_code}')
+        if raw:
+            if r.status_code >= 400:
+                raise ApiError(f'http {r.status_code}', r.status_code, payload=r.text[:500])
+            return r
         try:
             payload = r.json()
         except ValueError:
