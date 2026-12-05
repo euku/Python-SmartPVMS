@@ -21,7 +21,7 @@ LOGIN_PATH = '/rest/neteco/appauthen/v1/smapp/app/token'
 _AUTH_EXCEPTIONS = {'framwork.remote.Unauthorized', 'framework.remote.Unauthorized',
                     'unisess.session.invalid', 'neteco.common.session.expired'}
 _LOGIN_PAGE_MARKERS = ('/unisess/v1/auth', '/unisess/v1/logout', '/dpcloud/index.html#/login',
-                       '/pvmswebsite/login')
+                       '/pvmswebsite/login', '/unisso/login')
 
 
 class Client:

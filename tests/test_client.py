@@ -103,6 +103,17 @@ class LoginTests(unittest.TestCase):
         self.assertEqual(s.calls[2][2]['json']['grantType'], 'refreshtoken')
         self.assertIn('dp-session=AT2', s.calls[3][2]['headers']['Cookie'])
 
+    def test_redirect_to_unisso_login_renews_session(self):
+        refreshed = {'data': dict(LOGIN_OK['data'], accessToken='AT2')}
+        s = FakeSession(FakeResponse(payload=LOGIN_OK),
+                        FakeResponse(302, headers={
+                            'Location': 'https://eu5.fusionsolar.huawei.com/unisso/login.action'}),
+                        FakeResponse(payload=refreshed),
+                        FakeResponse(payload={'data': {'ok': 1}}))
+        api = SmartPVMS('u', 'p', session=s)
+        self.assertEqual(api.get('/rest/a'), {'data': {'ok': 1}})
+        self.assertEqual(s.calls[2][2]['json']['grantType'], 'refreshtoken')
+
     def test_failed_refresh_falls_back_to_password(self):
         s = FakeSession(FakeResponse(payload=LOGIN_OK),
                         FakeResponse(401, payload={}),
