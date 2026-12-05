@@ -129,7 +129,7 @@ derive from `SmartPVMSError`. Tokens are removed from exception payloads.
 ## Development
 
 ```sh
-PYTHONPATH=src python -m unittest discover -s tests
+PYTHONPATH=src:tests python -m unittest discover -s tests
 ```
 
 The tests run offline against a fake HTTP session.
